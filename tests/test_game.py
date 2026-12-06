@@ -320,6 +320,13 @@ class GameTests(unittest.TestCase):
             with urlopen(request) as response:
                 return json.load(response)
         try:
+            foreign = Request(url + "start", b"{}", {"Content-Type": "application/json",
+                              "Host": "example.test", "Origin": "http://example.test"})
+            with self.assertRaises(HTTPError) as denied:
+                urlopen(foreign)
+            self.assertEqual(denied.exception.code, 403)
+            denied.exception.close()
+            self.assertEqual(self.game.snapshot()["phase"], "idle")
             state = post("start", {})
             body = {"from": "e2", "to": "e4", "revision": state["revision"], "gameId": state["gameId"]}
             post("move", body)
