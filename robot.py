@@ -22,7 +22,7 @@ class Station:
         self.lock = threading.RLock()
         self.operation = threading.Lock()
         self.cancel = threading.Event()
-        self.white_edge = threading.Event()
+        self.white_edge = None
         self.mode = "hardware" if hardware else "simulation"
         self.pose = self.layout.park
         self.pieces = []
@@ -92,7 +92,7 @@ class Station:
                     base.push(move)
                 self.vacuum = False
                 self.pressed = None
-                self.white_edge.clear()
+                self.white_edge = None
                 self.pose = self.layout.park
                 self.action = "พร้อม"
             if self.hardware:
@@ -266,16 +266,21 @@ class Station:
         self._button_animation("white")
 
     def arm_white_clock(self):
-        self.white_edge.clear()
+        with self.lock:
+            self.white_edge = None
         if self.hardware:
-            self.hardware.watch_contact(self.hardware.white_di, self.white_edge.set)
+            def latch():
+                observed = time.monotonic()
+                with self.lock:
+                    self.white_edge = observed
+            self.hardware.watch_contact(self.hardware.white_di, latch)
 
     def white_button(self):
-        if self.white_edge.is_set():
-            self.white_edge.clear()
-            self._button_animation("white")
-            return True
-        return False
+        with self.lock:
+            observed, self.white_edge = self.white_edge, None
+            if observed is not None:
+                self._button_animation("white")
+            return observed
 
     def press_black(self, on_press):
         with self.operation:
