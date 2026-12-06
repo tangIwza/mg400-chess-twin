@@ -1,0 +1,29 @@
+{
+  "name": "mg400-chess-twin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:ui": "node --experimental-strip-types --test tests/ui*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.344.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "playwright-core": "1.65.2",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.2"
+  }
+}
